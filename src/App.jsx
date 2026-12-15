@@ -90,6 +90,7 @@ const mailThemes = [
   { id: 'grove', name: 'Grove', note: 'Quiet evergreen', swatches: ['#f3f8f4', '#ffffff', '#4f9676'] },
   { id: 'deepdark', name: 'Deepdark', note: 'OLED black and white', swatches: ['#000000', '#090909', '#ffffff'] },
 ]
+const AUTH_REDIRECT_URL = 'https://vequeail.vercel.app'
 const mailboxCache = new Map()
 
 const policyContent = {
@@ -400,7 +401,7 @@ function App() {
         if (authName.trim().length < 2) throw new Error('Please enter your name.')
         if (authPassword.length < 8) throw new Error('Use a password with at least 8 characters.')
         if (authPassword !== authConfirmPassword) throw new Error('Those passwords do not match yet.')
-        const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword, options: { data: { full_name: authName.trim() }, emailRedirectTo: window.location.origin } })
+        const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword, options: { data: { full_name: authName.trim() }, emailRedirectTo: AUTH_REDIRECT_URL } })
         if (error) throw error
         if (!data.session) setAuthNotice('Check your email to confirm your Vequeail account, then sign in.')
       } else {
@@ -414,7 +415,7 @@ function App() {
   async function handleForgotPassword() {
     if (!supabase) { setAuthNotice('Supabase is not configured.'); return }
     if (!authEmail.trim()) { setAuthNotice('Enter your email address first.'); return }
-    const { error } = await supabase.auth.resetPasswordForEmail(authEmail.trim(), { redirectTo: window.location.origin })
+    const { error } = await supabase.auth.resetPasswordForEmail(authEmail.trim(), { redirectTo: AUTH_REDIRECT_URL })
     setAuthNotice(error ? error.message : 'Password reset instructions have been sent, if an account exists.')
   }
 
