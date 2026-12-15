@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './supabase'
 import './styles.css'
-import Documentation from './Documentation'
+const Documentation = lazy(() => import('./Documentation'))
 
 const demoAccountsSeed = [
   { id: 'demo-gmail', provider: 'google', email: 'ariyan.inbox@gmail.com', display_name: 'Personal Gmail', demo: true },
@@ -578,7 +578,7 @@ function App() {
   }
 
   const docsRoute = window.location.pathname === '/docs'
-  if (docsRoute) return <Documentation />
+  if (docsRoute) return <Suspense fallback={<main className="documentation-loading">Loading documentation…</main>}><Documentation /></Suspense>
 
   if ((!session && !demoMode) || recoveryMode) {
     return <main className="auth-screen">
