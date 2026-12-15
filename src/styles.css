@@ -107,3 +107,57 @@
     line-height:1.35;
   }
 }
+
+
+/* Vequeail interface refinement: clearer rhythm, calmer surfaces, and accessible focus. */
+.app-shell{grid-template-columns:252px minmax(0,1fr);background:#f6f7fb}
+.sidebar{padding:23px 15px 16px 17px;box-shadow:4px 0 22px rgba(35,43,78,.025)}
+.sidebar-brand-row{padding:0 6px 25px}
+.compose-button{height:45px;border-radius:11px;letter-spacing:.01em;background:linear-gradient(112deg,#30396f,#5d61ad);box-shadow:0 7px 17px rgba(55,61,119,.13)}
+.nav-section-label{padding-top:25px;padding-bottom:9px;font-size:8px;letter-spacing:1.5px}
+.nav-item{height:40px;border-radius:9px;font-size:11px;gap:12px}
+.nav-item.active{box-shadow:inset 0 0 0 1px rgba(111,108,193,.08)}
+.sidebar-separator{margin:14px 6px}
+.accounts-heading{padding-bottom:8px}
+.account-row{height:38px;border-radius:8px}
+.privacy-card{border-radius:11px;background:linear-gradient(135deg,#fafaff,#f5f6fc)}
+.topbar{height:70px;padding:0 30px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px)}
+.search-box{height:38px;border-radius:10px}
+.help-chip{height:36px;border-radius:9px}
+.mail-heading{padding:32px 30px 21px}
+.mail-heading h1{letter-spacing:-.9px}
+.list-controls{padding-left:29px;padding-right:29px}
+.message-row{min-height:78px}
+.message-row:hover{background:#fff}
+.message-row.message-selected{background:#f3f3ff}
+.message-open{min-height:76px}
+.message-sender-line{gap:8px}
+.message-subject-line{line-height:1.55}
+.reader-toolbar{min-height:57px}
+.reader-content{padding:27px 30px 34px}
+.reader-subject-row h2{line-height:1.35;letter-spacing:-.45px}
+.reader-body{line-height:1.85}
+.icon-button,.tiny-icon-button,.filter-button,.secondary-button,.help-chip,.nav-item,.account-row{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.app-shell button:focus-visible,.app-shell input:focus-visible,.app-shell textarea:focus-visible,.app-shell select:focus-visible{outline:3px solid rgba(111,108,193,.28);outline-offset:2px}
+.app-shell[data-theme="midnight"] .privacy-card{background:#202a3b;border-color:#303b51}
+.app-shell[data-theme="midnight"] .message-row:hover{background:#202a3b}
+.app-shell[data-theme="midnight"] .message-row.message-selected{background:#292743}
+.app-shell[data-theme="deepdark"] .privacy-card{background:#101010;border-color:#292929}
+.app-shell[data-theme="deepdark"] .message-row:hover{background:#101010}
+.app-shell[data-theme="deepdark"] .message-row.message-selected{background:#171717}
+@media(max-width:900px){
+  .topbar{padding:0 20px}
+  .mail-heading{padding:25px 20px 18px}
+  .list-controls{padding-left:20px;padding-right:20px}
+  .reader-content{padding:22px 20px 30px}
+}
+@media(max-width:620px){
+  .app-shell{grid-template-columns:minmax(0,1fr)}
+  .topbar{height:58px;padding:0 13px}
+  .mail-heading{padding:21px 16px 16px}
+  .list-controls{padding-left:15px;padding-right:15px}
+  .message-row{min-height:74px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
