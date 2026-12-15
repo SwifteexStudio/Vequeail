@@ -50,3 +50,60 @@
 .brand-logo-symbol{display:block;width:30px;height:31px;object-fit:contain;flex:none}.brand-logo-wordmark{display:block;width:98px;height:auto;object-fit:contain;flex:none}.brand-lockup{gap:8px}.brand-lockup--compact .brand-logo-symbol{width:27px;height:28px}.brand-lockup--compact .brand-logo-wordmark{width:88px}.auth-story .brand-logo-symbol,.auth-story .brand-logo-wordmark,.app-shell[data-theme="midnight"] .brand-logo-symbol,.app-shell[data-theme="midnight"] .brand-logo-wordmark,.app-shell[data-theme="deepdark"] .brand-logo-symbol,.app-shell[data-theme="deepdark"] .brand-logo-wordmark{filter:brightness(0) invert(1)}
 /* Replace white hover fills with a restrained outline glow throughout the app and dialogs. */
 .app-shell button:hover:not(.primary-button),.modal-scrim button:hover:not(.primary-button),.policy-overlay button:hover:not(.primary-button){background-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(112,124,176,.62),0 0 0 3px rgba(112,124,176,.13);transition:box-shadow .16s ease,border-color .16s ease,color .16s ease}.app-shell[data-theme="midnight"] button:hover:not(.primary-button),.app-shell[data-theme="deepdark"] button:hover:not(.primary-button),.app-shell[data-theme="midnight"] .modal-scrim button:hover:not(.primary-button),.app-shell[data-theme="deepdark"] .modal-scrim button:hover:not(.primary-button){box-shadow:inset 0 0 0 1px rgba(235,240,248,.65),0 0 0 3px rgba(235,240,248,.14)}.app-shell .row-star:hover,.app-shell .reader-star:hover{background:transparent!important;box-shadow:0 0 0 3px rgba(255,190,50,.18)}
+
+
+/* Mobile viewport fixes: keep settings and the account identity reachable. */
+@media(max-width:620px){
+  .modal-scrim{
+    align-items:flex-start;
+    justify-content:center;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .modal-scrim .account-modal,
+  .modal-scrim .compose-modal{
+    flex:0 0 auto;
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .modal-scrim .settings-modal .modal-header{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:inherit;
+    flex-shrink:0;
+  }
+  .settings-modal .settings-row,
+  .settings-modal .theme-card{
+    min-height:54px;
+  }
+  .settings-modal .settings-row>span:first-child{
+    min-width:0;
+    flex:1;
+  }
+  .settings-modal .settings-row small{
+    line-height:1.45;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .sidebar{
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:max(15px, env(safe-area-inset-bottom));
+  }
+  .sidebar-spacer{min-height:10px;flex:1 0 10px}
+  .profile-row{flex-shrink:0;padding-bottom:8px}
+  .profile-row>div{min-width:0;flex:1}
+  .profile-row b,
+  .profile-row small{
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    overflow-wrap:anywhere;
+    line-height:1.35;
+  }
+}
