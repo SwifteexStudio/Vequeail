@@ -61,6 +61,16 @@ function redirect(res, url) {
 }
 
 function jsonBody(req) {
+  if (req.body !== undefined) {
+    try {
+      if (Buffer.isBuffer(req.body)) return Promise.resolve(req.body.length ? JSON.parse(req.body.toString('utf8')) : {})
+      if (typeof req.body === 'string') return Promise.resolve(req.body ? JSON.parse(req.body) : {})
+      return Promise.resolve(req.body || {})
+    } catch {
+      return Promise.reject(new Error('Invalid JSON body.'))
+    }
+  }
+
   return new Promise((resolve, reject) => {
     let raw = ''
     req.on('data', (chunk) => {
@@ -597,13 +607,18 @@ async function handle(req, res) {
   }
 }
 
-const server = http.createServer((req, res) => {
-  handle(req, res).catch((error) => {
+export default async function vequeailHandler(req, res) {
+  try {
+    await handle(req, res)
+  } catch (error) {
     if (!res.headersSent) sendJson(res, 500, { error: error.message || 'Internal server error.' })
-  })
-})
+  }
+}
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Vequeail API listening on http://127.0.0.1:${PORT}`)
-  if (!isDbReady()) console.log('Mailbox API is in setup mode. Add server secrets and run the Supabase SQL migration to enable real accounts.')
-})
+if (!process.env.VERCEL) {
+  const server = http.createServer(vequeailHandler)
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Vequeail API listening on http://127.0.0.1:${PORT}`)
+    if (!isDbReady()) console.log('Mailbox API is in setup mode. Add server secrets and run the Supabase SQL migration to enable real accounts.')
+  })
+}
