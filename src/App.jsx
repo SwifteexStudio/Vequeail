@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isSupabaseConfigured, supabase } from './supabase'
 import './styles.css'
+import Documentation from './Documentation'
 
 const demoAccountsSeed = [
   { id: 'demo-gmail', provider: 'google', email: 'ariyan.inbox@gmail.com', display_name: 'Personal Gmail', demo: true },
@@ -54,6 +55,7 @@ const iconPaths = {
   google: <><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.8 3-4.3 3-7.4Z" fill="#4285F4" stroke="none"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z" fill="#34A853" stroke="none"/><path d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9Z" fill="#FBBC05" stroke="none"/><path d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.8 9.8 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.3 2.6C7.2 7.7 9.4 5.9 12 5.9Z" fill="#EA4335" stroke="none"/></>,
   outlook: <><rect x="2.5" y="5" width="19" height="14" rx="2" fill="#1674d1" stroke="none"/><path d="m2.5 7 9.5 6 9.5-6" stroke="#fff"/><path d="M8 9.5v5" stroke="#fff"/></>,
   bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></>,
+  book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8m-8 4h8"/></>,
   external: <><path d="M14 3h7v7m-1-6-9 9"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></>,
 }
 
@@ -224,10 +226,17 @@ function App() {
 
   useEffect(() => {
     if (demoMode) {
-      const storedMessages = localStorage.getItem('vequeail-demo-messages')
-      const storedAccounts = localStorage.getItem('vequeail-demo-accounts')
-      setAccounts(storedAccounts ? JSON.parse(storedAccounts) : demoAccountsSeed)
-      setMessages(storedMessages ? JSON.parse(storedMessages) : demoMessagesSeed)
+      try {
+        const storedMessages = JSON.parse(localStorage.getItem('vequeail-demo-messages') || 'null')
+        const storedAccounts = JSON.parse(localStorage.getItem('vequeail-demo-accounts') || 'null')
+        setAccounts(Array.isArray(storedAccounts) ? storedAccounts : demoAccountsSeed)
+        setMessages(Array.isArray(storedMessages) ? storedMessages : demoMessagesSeed)
+      } catch {
+        localStorage.removeItem('vequeail-demo-messages')
+        localStorage.removeItem('vequeail-demo-accounts')
+        setAccounts(demoAccountsSeed)
+        setMessages(demoMessagesSeed)
+      }
       return
     }
     if (!session) return
@@ -482,8 +491,9 @@ function App() {
     if (!session?.access_token) { setNotice('Sign in to Vequeail before connecting an email account.'); return }
     try {
       const response = await fetch(`/api/oauth/${provider}/start`, { headers: { Authorization: `Bearer ${session.access_token}` } })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'Provider connection is not configured yet.')
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || `Provider connection could not start (HTTP ${response.status}).`)
+      if (!data.authorizationUrl) throw new Error('The provider did not return an authorization link. Refresh the page and try again.')
       window.location.assign(data.authorizationUrl)
     } catch (error) { setNotice(error.message) }
   }
@@ -567,6 +577,9 @@ function App() {
     return <main className="legal-page"><header className="legal-header"><a href="/" className="legal-brand"><Brand /></a><a href="/" className="legal-back">Back to Vequeail</a></header><article className="legal-card"><div className="legal-eyebrow">VEQUEAIL · LEGAL</div><h1>{policy.title}</h1><p className="legal-updated">{policy.updated}</p><p className="legal-intro">{policy.intro}</p><nav className="legal-nav" aria-label="Legal documents"><a className={policyRoute === 'terms' ? 'current' : ''} href="/terms">Terms of Service</a><a className={policyRoute === 'privacy' ? 'current' : ''} href="/privacy">Privacy Policy</a></nav><div className="legal-sections">{policy.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}</div><footer><span>Questions? Contact the Vequeail service operator through the official project listing.</span><a href="/">Return to sign in</a></footer></article></main>
   }
 
+  const docsRoute = window.location.pathname === '/docs'
+  if (docsRoute) return <Documentation />
+
   if ((!session && !demoMode) || recoveryMode) {
     return <main className="auth-screen">
       <div className="auth-ambient auth-ambient-a" /><div className="auth-ambient auth-ambient-b" />
@@ -615,10 +628,14 @@ function App() {
         {navItems.map(([id, label, icon, count]) => <button key={id} className={`nav-item ${folder === id ? 'active' : ''}`} onClick={() => navigate(id)}><Icon name={icon} size={18} /><span>{label}</span>{count > 0 && <b className="nav-count">{count > 99 ? '99+' : count}</b>}</button>)}
         <button className={`nav-item ${folder === 'all' ? 'active' : ''}`} onClick={() => navigate('all')}><Icon name="grid" size={18} /><span>All mail</span></button>
       </nav>
+      <div className="nav-section-label">RESOURCES</div>
+      <nav className="main-nav" aria-label="Resources">
+        <button className="nav-item" onClick={() => window.location.assign('/docs')}><Icon name="book" size={18} /><span>Documentation</span></button>
+      </nav>
       <div className="sidebar-separator" />
       <div className="accounts-heading"><span>YOUR ACCOUNTS</span><button className="tiny-icon-button" onClick={() => setAccountsOpen(true)} aria-label="Add account"><Icon name="plus" size={16} /></button></div>
-      <button className={`account-row ${activeAccount === 'all' ? 'account-row-active' : ''}`} onClick={() => setActiveAccount('all')}><span className="account-stack"><ProviderIcon provider="google" /><ProviderIcon provider="microsoft" /></span><span>All inboxes</span><small>{accounts.length}</small></button>
-      {accounts.map((account) => <button className={`account-row ${activeAccount === account.id ? 'account-row-active' : ''}`} key={account.id} onClick={() => setActiveAccount(account.id)}><ProviderIcon provider={account.provider} /><span className="account-email">{account.email}</span><i className="account-dot" /></button>)}
+      <button className={`account-row ${activeAccount === 'all' ? 'account-row-active' : ''}`} onClick={() => { setActiveAccount('all'); setMobileNavOpen(false) }}><span className="account-stack"><ProviderIcon provider="google" /><ProviderIcon provider="microsoft" /></span><span>All inboxes</span><small>{accounts.length}</small></button>
+      {accounts.map((account) => <button className={`account-row ${activeAccount === account.id ? 'account-row-active' : ''}`} key={account.id} onClick={() => { setActiveAccount(account.id); setMobileNavOpen(false) }}><ProviderIcon provider={account.provider} /><span className="account-email">{account.email}</span><i className="account-dot" /></button>)}
       <button className="add-account-link" onClick={() => setAccountsOpen(true)}><Icon name="plus" size={15} /> Add another account</button>
       <div className="sidebar-spacer" />
       <div className="privacy-card"><span className="privacy-icon"><Icon name="shield" size={16} /></span><div><b>Your inbox, your rules.</b><small>Account access stays under your control.</small></div></div>
