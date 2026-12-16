@@ -246,13 +246,27 @@ function App() {
       try {
         const callbackParams = new URLSearchParams(window.location.search)
         const composioId = callbackParams.get('connected_account_id')
-        if (callbackParams.has('composio_outlook')) {
-          if (callbackParams.get('status') === 'success' && composioId) {
-            const completion = await fetch('/api/composio/outlook/complete', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ connectedAccountId: composioId }) })
+        const composioSessionUri = callbackParams.get('session_uri')
+        if (callbackParams.has('composio_outlook') || composioSessionUri) {
+          if (composioSessionUri || (callbackParams.get('status') === 'success' && composioId)) {
+            const completion = await fetch('/api/composio/outlook/complete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify(composioSessionUri ? { sessionUri: composioSessionUri } : { connectedAccountId: composioId }),
+            })
             const completionData = await completion.json().catch(() => ({}))
-            if (!completion.ok) throw new Error(completionData.error || 'Could not finish connecting Outlook.')
+            if (!completion.ok) {
+              const detail = typeof completionData.error === 'string'
+                ? completionData.error
+                : completionData.error?.message || completionData.message
+              throw new Error(detail || `Outlook connection verification failed (HTTP ${completion.status}).`)
+            }
             setNotice(`Outlook connected: ${completionData.email}`)
-          } else if (callbackParams.get('status') === 'failed') setNotice('Outlook connection was cancelled or could not be completed.')
+          } else if (callbackParams.get('status') === 'failed') {
+            setNotice('Outlook connection was cancelled or could not be completed. Please try again.')
+          } else {
+            throw new Error('Composio returned to Vequeail without a connection ID or identity-verification session. Check the Composio callback URL configuration.')
+          }
           window.history.replaceState({}, '', window.location.pathname)
         }
         const [statusRes, accountRes] = await Promise.all([
