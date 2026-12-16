@@ -50,7 +50,7 @@ async function composioRequest(path, options = {}) {
 }
 
 async function composioProxy(connectedAccountId, userId, endpoint, method = 'GET', body, parameters = []) {
-  const result = await composioRequest('/tools/execute/proxy', { method: 'POST', body: JSON.stringify({ connected_account_id: connectedAccountId, user_id: userId, endpoint, method, ...(body ? { body } : {}), parameters }) })
+  const result = await composioRequest('/tools/execute/proxy', { method: 'POST', body: JSON.stringify({ connected_account_id: connectedAccountId, user_id: userId, endpoint, method, ...(body ? { body } : {}), parameters: (parameters || []).map(({ name, value, type, in: location }) => ({ name, value, in: location || (type === 'header' ? 'header' : 'query') })) }) })
   if (result.status >= 400) throw new Error(result.data?.error?.message || result.data?.error || `Outlook returned ${result.status}.`)
   return result.data
 }
