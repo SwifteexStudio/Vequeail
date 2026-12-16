@@ -516,10 +516,18 @@ async function handle(req, res) {
       // returning connected_account_id directly to the browser callback.
       let connectedAccountId = suppliedAccountId
       if (sessionUri) {
-        const completed = await composioRequest('/connected_accounts/complete_auth', {
-          method: 'POST',
-          body: JSON.stringify({ session_uri: sessionUri, user_id: user.id }),
-        })
+        let completed
+        try {
+          completed = await composioRequest('/connected_accounts/complete_auth', {
+            method: 'POST',
+            body: JSON.stringify({ session_uri: sessionUri, user_id: user.id }),
+          })
+        } catch (error) {
+          if (/\(404\)/.test(error.message)) {
+            throw Object.assign(new Error('Composio says this verification session has expired or was already used. Start a fresh Outlook connection from Vequeail. Do not reload the old callback page.'), { status: 409 })
+          }
+          throw error
+        }
         connectedAccountId = completed.connected_account_id || completed.connected_account?.id
       }
 
