@@ -510,15 +510,50 @@ async function handle(req, res) {
       const user = await requireUser(req)
       requireDb()
       if (!COMPOSIO_READY) throw Object.assign(new Error('Composio Outlook is not configured.'), { status: 503 })
-      const { connectedAccountId } = await jsonBody(req)
-      if (!connectedAccountId || !/^ca_[\w-]+$/.test(connectedAccountId)) throw Object.assign(new Error('Missing Composio connection ID.'), { status: 400 })
+      const { connectedAccountId: suppliedAccountId, sessionUri } = await jsonBody(req)
+
+      // Callback identity verification uses a one-time session_uri instead of
+      // returning connected_account_id directly to the browser callback.
+      let connectedAccountId = suppliedAccountId
+      if (sessionUri) {
+        const completed = await composioRequest('/connected_accounts/complete_auth', {
+          method: 'POST',
+          body: JSON.stringify({ session_uri: sessionUri, user_id: user.id }),
+        })
+        connectedAccountId = completed.connected_account_id || completed.connected_account?.id
+      }
+
+      if (!connectedAccountId || !/^ca_[\\w-]+$/.test(connectedAccountId)) {
+        throw Object.assign(new Error(sessionUri
+          ? 'Composio identity verification did not return a connected account ID.'
+          : 'The Outlook callback did not include a connected account ID. Check the Composio callback URL configuration and try again.'), { status: 400 })
+      }
+
       const connection = await composioRequest(`/connected_accounts/${encodeURIComponent(connectedAccountId)}`)
-      const record = connection.connected_account || connection
-      if (record.user_id !== user.id || record.status !== 'ACTIVE') throw Object.assign(new Error('The Outlook connection could not be verified for this Vequeail user.'), { status: 403 })
+      const record = connection.connected_account || connection.data?.connected_account || connection.data || connection
+      if (record.user_id && record.user_id !== user.id) {
+        throw Object.assign(new Error('This Outlook connection belongs to a different Vequeail user.'), { status: 403 })
+      }
+      if (record.status && record.status !== 'ACTIVE') {
+        throw Object.assign(new Error(`Composio has not activated this Outlook connection yet (status: ${record.status}). Please retry the connection.`), { status: 409 })
+      }
+
       const profile = await composioProxy(connectedAccountId, user.id, 'https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName')
       const email = profile.mail || profile.userPrincipalName
-      if (!email) throw new Error('Microsoft did not return an Outlook email address.')
-      const { error } = await adminClient.from('provider_accounts').upsert({ user_id: user.id, provider: 'microsoft', provider_account_id: profile.id, email, display_name: profile.displayName || email, access_token_encrypted: null, refresh_token_encrypted: null, expires_at: null, scope: 'composio', composio_connected_account_id: connectedAccountId, updated_at: new Date().toISOString() }, { onConflict: 'user_id,provider,provider_account_id' })
+      if (!profile.id || !email) throw new Error('Microsoft did not return the Outlook account identity.')
+      const { error } = await adminClient.from('provider_accounts').upsert({
+        user_id: user.id,
+        provider: 'microsoft',
+        provider_account_id: profile.id,
+        email,
+        display_name: profile.displayName || email,
+        access_token_encrypted: null,
+        refresh_token_encrypted: null,
+        expires_at: null,
+        scope: 'composio',
+        composio_connected_account_id: connectedAccountId,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id,provider,provider_account_id' })
       if (error) throw new Error(`Could not save Outlook connection: ${error.message}`)
       sendJson(res, 200, { connected: true, email })
       return
