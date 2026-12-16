@@ -531,11 +531,11 @@ async function handle(req, res) {
 
       const connection = await composioRequest(`/connected_accounts/${encodeURIComponent(connectedAccountId)}`)
       const record = connection.connected_account || connection.data?.connected_account || connection.data || connection
-      if (record.user_id && record.user_id !== user.id) {
-        throw Object.assign(new Error('This Outlook connection belongs to a different Vequeail user.'), { status: 403 })
+      if (record.user_id !== user.id) {
+        throw Object.assign(new Error('Composio could not verify that this Outlook connection belongs to your signed-in Vequeail account.'), { status: 403 })
       }
-      if (record.status && record.status !== 'ACTIVE') {
-        throw Object.assign(new Error(`Composio has not activated this Outlook connection yet (status: ${record.status}). Please retry the connection.`), { status: 409 })
+      if (record.status !== 'ACTIVE') {
+        throw Object.assign(new Error(`Composio has not activated this Outlook connection yet (status: ${record.status || 'unknown'}). Please retry the connection.`), { status: 409 })
       }
 
       const profile = await composioProxy(connectedAccountId, user.id, 'https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName')
