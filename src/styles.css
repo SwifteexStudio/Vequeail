@@ -174,3 +174,207 @@
   flex-shrink:0;
   min-height:62px;
 }
+
+
+/* Mobile email reader: tighter alignment, cleaner message hierarchy, and edge-safe content. */
+@media (max-width: 620px) {
+  .reading-pane {
+    width: 100%;
+    min-width: 0;
+    background: var(--reader-surface, #fff);
+    box-shadow: -12px 0 34px rgba(25, 31, 62, .12);
+    overscroll-behavior: contain;
+  }
+  .reader-toolbar {
+    min-height: 54px;
+    height: 54px;
+    padding: 0 12px;
+    gap: 8px;
+    background: inherit;
+  }
+  .reader-tools {
+    gap: 2px;
+    margin-left: auto;
+  }
+  .reader-tools .icon-button,
+  .reader-toolbar > .icon-button,
+  .reader-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .reader-content {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 18px 16px calc(26px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .reader-subject-row {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .reader-subject-row h2 {
+    min-width: 0;
+    max-width: none;
+    font-size: clamp(18px, 5vw, 21px);
+    line-height: 1.28;
+    letter-spacing: -.55px;
+    overflow-wrap: anywhere;
+  }
+  .reader-star {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    margin: -4px -5px 0 0;
+  }
+  .reader-labels {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 11px 0 16px;
+  }
+  .reader-label {
+    max-width: 100%;
+    padding: 5px 8px;
+    font-size: 9px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .reader-sender {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 10px;
+    row-gap: 3px;
+    padding: 13px 0;
+  }
+  .reader-sender > .sender-avatar {
+    grid-row: 1 / span 3;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+  .reader-sender > div {
+    min-width: 0;
+    gap: 3px;
+  }
+  .reader-sender b {
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .reader-sender span,
+  .reader-sender small {
+    font-size: 10px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .reader-sender time {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin: 1px 0 0;
+    max-width: 100%;
+    font-size: 9px;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+  }
+  .reader-body {
+    padding: 18px 1px 22px;
+    font-size: 14px;
+    line-height: 1.75;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .reader-html {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    height: min(66dvh, 620px);
+    min-height: 300px;
+    margin: 13px 0 20px;
+    border: 1px solid rgba(130, 137, 160, .18);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .attachment-list {
+    margin: 0 0 18px;
+  }
+  .attachment-list h3 {
+    margin-bottom: 8px;
+    font-size: 9px;
+  }
+  .attachment-list .attachment-card,
+  .reader-content > .attachment-card {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 11px;
+    margin-bottom: 8px;
+  }
+  .attachment-card > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .attachment-card b,
+  .attachment-card small {
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+  .reader-reply-actions {
+    position: sticky;
+    bottom: -1px;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    padding: 12px 0 calc(4px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--reader-surface, #fff) 18%);
+  }
+  .reader-reply-actions .secondary-button {
+    flex: 1;
+    justify-content: center;
+    min-height: 40px;
+    border-radius: 11px;
+    font-size: 10px;
+  }
+  .app-shell[data-theme="midnight"] .reading-pane,
+  .app-shell[data-theme="deepdark"] .reading-pane {
+    --reader-surface: #1b2435;
+  }
+  .app-shell[data-theme="deepdark"] .reading-pane {
+    --reader-surface: #050505;
+  }
+}
+@media (max-width: 380px) {
+  .reader-content {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .reader-toolbar {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .reader-tools .icon-button,
+  .reader-toolbar > .icon-button,
+  .reader-close {
+    width: 32px;
+    height: 32px;
+  }
+  .reader-sender {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .reader-sender > .sender-avatar {
+    width: 33px;
+    height: 33px;
+  }
+}
