@@ -161,3 +161,16 @@
 @media(prefers-reduced-motion:reduce){
   .app-shell *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Keep account providers reachable on short screens and with many connected accounts. */
+.modal-scrim .account-modal:not(.settings-modal){
+  max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.modal-scrim .account-modal:not(.settings-modal) .provider-option{
+  flex-shrink:0;
+  min-height:62px;
+}
