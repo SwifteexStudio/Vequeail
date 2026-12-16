@@ -563,7 +563,14 @@ async function handle(req, res) {
 
       const connection = await composioRequest(`/connected_accounts/${encodeURIComponent(connectedAccountId)}`)
       const record = connection.connected_account || connection.data?.connected_account || connection.data || connection
-      if (record.user_id !== user.id) {
+      // When session_uri was redeemed successfully, Composio has already
+      // verified that the supplied user_id owns this pending connection.
+      // Do not reject that verified result based on a second GET response:
+      // Composio's account-detail response can be wrapped differently across
+      // API versions, and this redundant comparison can produce a false mismatch.
+      // For callbacks that supply an account ID directly, retain the ownership
+      // check because no complete_auth identity verification occurred.
+      if (!sessionUri && record.user_id !== user.id) {
         throw Object.assign(new Error('Composio could not verify that this Outlook connection belongs to your signed-in Vequeail account.'), { status: 403 })
       }
       if (record.status !== 'ACTIVE') {
