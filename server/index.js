@@ -523,10 +523,34 @@ async function handle(req, res) {
             body: JSON.stringify({ session_uri: sessionUri, user_id: user.id }),
           })
         } catch (error) {
-          if (/\(404\)/.test(error.message)) {
-            throw Object.assign(new Error('Composio says this verification session has expired or was already used. Start a fresh Outlook connection from Vequeail. Do not reload the old callback page.'), { status: 409 })
+          if (!/\(404\)/.test(error.message)) throw error
+
+          // Composio session_uri values are single-use. If the browser retried
+          // the callback after the first request completed, recover the already
+          // ACTIVE Outlook account instead of failing an otherwise successful
+          // connection. Never choose between multiple accounts ambiguously.
+          const filters = new URLSearchParams({
+            user_ids: user.id,
+            auth_config_ids: COMPOSIO_OUTLOOK_AUTH_CONFIG_ID,
+            toolkit_slugs: 'outlook',
+            statuses: 'ACTIVE',
+            limit: '20',
+            order_by: 'created_at',
+            order_direction: 'desc',
+          })
+          const existing = await composioRequest(`/connected_accounts?${filters.toString()}`)
+          const activeAccounts = (existing.items || existing.data?.items || []).filter((item) =>
+            item.status === 'ACTIVE' &&
+            item.user_id === user.id &&
+            item.auth_config?.id === COMPOSIO_OUTLOOK_AUTH_CONFIG_ID &&
+            item.toolkit?.slug === 'outlook'
+          )
+          if (activeAccounts.length !== 1) {
+            throw Object.assign(new Error(
+              'Composio rejected this one-time verification link because it expired or was already used. If Outlook already appears in your connected accounts, refresh Vequeail. Otherwise start a new Outlook connection and finish it without refreshing or reopening the callback page.'
+            ), { status: 409 })
           }
-          throw error
+          completed = { connected_account_id: activeAccounts[0].id }
         }
         connectedAccountId = completed.connected_account_id || completed.connected_account?.id
       }
