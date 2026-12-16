@@ -523,7 +523,7 @@ async function handle(req, res) {
         connectedAccountId = completed.connected_account_id || completed.connected_account?.id
       }
 
-      if (!connectedAccountId || !/^ca_[\\w-]+$/.test(connectedAccountId)) {
+      if (!connectedAccountId || !/^ca_[\w-]+$/.test(connectedAccountId)) {
         throw Object.assign(new Error(sessionUri
           ? 'Composio identity verification did not return a connected account ID.'
           : 'The Outlook callback did not include a connected account ID. Check the Composio callback URL configuration and try again.'), { status: 400 })
