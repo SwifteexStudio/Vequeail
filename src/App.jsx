@@ -248,6 +248,8 @@ function App() {
         const composioId = callbackParams.get('connected_account_id')
         const composioSessionUri = callbackParams.get('session_uri')
         if (callbackParams.has('composio_outlook') || composioSessionUri) {
+          // Redeem one-time callback data only once, then remove it from the URL.
+          window.history.replaceState({}, '', window.location.pathname)
           if (composioSessionUri || (callbackParams.get('status') === 'success' && composioId)) {
             const completion = await fetch('/api/composio/outlook/complete', {
               method: 'POST',
