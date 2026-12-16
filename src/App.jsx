@@ -274,8 +274,13 @@ function App() {
         setAccounts(accountData.accounts || [])
         if (accountData.accounts?.length) await loadMessages(token, { folder: 'inbox', accountId: 'all', search: '' })
         else setMessages([])
-      } catch {
-        if (alive) { setBackendStatus({ ready: false, providers: {} }); setAccounts([]); setMessages([]) }
+      } catch (error) {
+        if (alive) {
+          setBackendStatus({ ready: false, providers: {} })
+          setAccounts([])
+          setMessages([])
+          setNotice(error?.message || 'Vequeail could not load your connected mailboxes. Please refresh and try again.')
+        }
       }
     }
     load()
