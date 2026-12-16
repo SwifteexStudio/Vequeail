@@ -562,7 +562,7 @@ async function handle(req, res) {
       }
 
       const connection = await composioRequest(`/connected_accounts/${encodeURIComponent(connectedAccountId)}`)
-      const record = connection.connected_account || connection.data?.connected_account || connection.data || connection
+      const record = connection.connected_account || connection.data?.connected_account || (connection.data?.user_id ? connection.data : connection)
       // When session_uri was redeemed successfully, Composio has already
       // verified that the supplied user_id owns this pending connection.
       // Do not reject that verified result based on a second GET response:
